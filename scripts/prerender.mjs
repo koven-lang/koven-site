@@ -21,7 +21,7 @@ try {
         },
     })
 
-    const {pages, renderPage, SITE_URL, REPO} = await import(pathToFileURL(join(temp, 'prerender.js')).href)
+    const {pages, renderPage, SITE_URL, pageSchema} = await import(pathToFileURL(join(temp, 'prerender.js')).href)
     const template = await readFile(join(output, 'index.html'), 'utf8')
     const headMarker = '<!--page-metadata-->'
     const appMarker = '<div id="app"></div>'
@@ -32,19 +32,6 @@ try {
     const manifestPath = join(output, '.vite', 'ssr-manifest.json')
     const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
     const image = new URL('og-image.png', SITE_URL).href
-    const homepageSchema = {
-        '@context': 'https://schema.org',
-        '@graph': [
-            {'@type': 'WebSite', name: 'Koven', alternateName: 'Koven Programming Language', url: SITE_URL.href},
-            {
-                '@type': 'SoftwareSourceCode',
-                name: 'Koven',
-                url: SITE_URL.href,
-                codeRepository: REPO,
-                license: ['LICENSE-MIT', 'LICENSE-APACHE'].map(file => `${REPO}/blob/main/${file}`),
-            },
-        ],
-    }
     const paths = new Set()
     const urls = []
 
@@ -74,10 +61,8 @@ try {
             `<meta name="twitter:image" content="${escape(image)}">`,
             ...[...styles].map(file => `<link rel="stylesheet" href="${escape(file)}">`),
         ]
-        if (path === '/') {
-            const json = JSON.stringify(homepageSchema).replaceAll('<', '\\u003c')
-            head.push(`<script type="application/ld+json">${json}</script>`)
-        }
+        const json = JSON.stringify(pageSchema(seo)).replaceAll('<', '\\u003c')
+        head.push(`<script id="page-schema" type="application/ld+json">${json}</script>`)
         const page = template
             .replace(headMarker, () => head.join('\n    '))
             .replace(appMarker, () => `<div id="app">${html}</div>`)

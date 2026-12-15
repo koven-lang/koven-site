@@ -4,6 +4,7 @@ import App from './App.vue'
 import {makeRouter} from './router'
 import {legacyUrl} from './legacy-url'
 import {reveal} from './directives/reveal'
+import {pageSchema} from './site'
 import './style.css'
 
 const base = import.meta.env.BASE_URL
@@ -16,8 +17,11 @@ if (redirect) {
 
 const container = document.querySelector('#app')!
 const router = makeRouter(createWebHistory(base))
-router.afterEach(to => {
+router.afterEach((to, _from, failure) => {
+    if (failure) return
     const seo = to.meta.seo
+    const schema = document.getElementById('page-schema')
+    if (schema) schema.textContent = seo ? JSON.stringify(pageSchema(seo)) : '[]'
     document.title = seo?.title ?? '页面不存在 · Koven'
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', seo?.url ?? '')
     document.querySelector('meta[property="og:url"]')?.setAttribute('content', seo?.url ?? '')

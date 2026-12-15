@@ -14,7 +14,7 @@ const current = computed(() => snippets[active.value])
         <div>
           <span class="eyebrow">KOVEN / A LANGUAGE IN THE MAKING</span>
           <h1>熟悉的表达。<br><span>明确的所有权。</span></h1>
-          <p class="lead">一门采用 Kotlin 风格语法的原生编译语言。<br class="desktop">从一段小程序开始，理解值如何传递、借用与释放。</p>
+          <p class="lead">Koven 是一门采用 Kotlin 风格语法的系统编程语言。<br class="desktop">从一段小程序开始，理解值如何传递、借用与释放。</p>
           <div class="cta"><RouterLink class="btn p" to="/tour/">开始语言导览 <span>→</span></RouterLink><RouterLink class="text-link" to="/spec/">阅读语言规范 ↗</RouterLink></div>
           <p class="version-note"><span class="dot"/> {{ source.version }} 设计基线 · 编译器持续实现中</p>
         </div>
