@@ -1,1 +1,1 @@
-export const REPO = 'https://github.com/Halckon/koven'
+export const REPO = 'https://github.com/Halckon/Koven'
