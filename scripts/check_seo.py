@@ -50,6 +50,7 @@ class Page(HTMLParser):
         if self.section == "main":
             self.main_text += data
         if self.section == "script":
+            require("<" not in data, "Unescaped markup in JSON-LD")
             self.schema.append(json.loads(data))
 
 
@@ -95,10 +96,19 @@ def check(dist):
         require(page.meta["canonical"] == [url] and page.meta["og:url"] == [url], f"Canonical mismatch: {url}")
         require(page.meta["robots"] == ["index, follow"], f"Non-indexable sitemap page: {url}")
         require(len(page.meta["description"]) == 1 and (page.meta["description"][0] or "").strip(), f"Missing description: {url}")
+        for field in ("og:title", "twitter:title"):
+            require(page.meta[field] == [page.title], f"Share title mismatch: {url}")
+        for field in ("og:description", "twitter:description"):
+            require(page.meta[field] == page.meta["description"], f"Share description mismatch: {url}")
         images = page.meta["og:image"]
         require(len(images) == 1 and images[0] and page.meta["twitter:image"] == images, f"Share image mismatch: {url}")
         require(len(page.modules) == 1, f"Missing or duplicate app entry: {url}")
-        require(len(page.schema) == (1 if url == home else 0), f"Unexpected homepage JSON-LD: {url}")
+        require(len(page.schema) == 1, f"Missing or duplicate JSON-LD: {url}")
+        if url != home:
+            detail, = page.schema
+            require(detail.get("@type") == "WebPage" and detail.get("url") == url and
+                    detail.get("name") == page.title and detail.get("description") == page.meta["description"][0]
+                    and detail.get("isPartOf", {}).get("url") == home, f"Page JSON-LD mismatch: {url}")
         if url == home:
             schema, = page.schema
             require(isinstance(schema, dict) and schema.get("@context") == "https://schema.org" and

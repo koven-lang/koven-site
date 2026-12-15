@@ -1,7 +1,8 @@
 # Koven 门户与 Tour
 
-独立的 Vue 3 + TypeScript + Vite 站点。门户提供学习入口；Tour 分为 v0.46 设计与动手入门；
-规范全文和路线图来自主仓库。页面没有在线编译器；输出均明确标为主仓库合同中的预期输出。
+[Koven 官网](https://koven-lang.github.io/koven-site/)提供系统编程语言 Koven 的[动手教程](https://koven-lang.github.io/koven-site/tour/practice/hello/)、[语言规范](https://koven-lang.github.io/koven-site/spec/)、[教程 API 参考](https://koven-lang.github.io/koven-site/api/)和[路线图](https://koven-lang.github.io/koven-site/roadmap/)。
+
+本站使用 Vue 3、TypeScript 和 Vite 构建。示例与预期输出来自 [Koven 编译器主仓库](https://github.com/Halckon/koven)，浏览器不会执行源码。
 
 ## 本地开发
 
@@ -9,8 +10,8 @@
 
 ```bash
 npm ci
-npm run sync-content -- --source /path/to/Koven --ref acfacca31a5f43d9999c018bcb1f29d3bd786c6f
-KOVEN_SOURCE=/path/to/Koven KOVEN_REF=acfacca31a5f43d9999c018bcb1f29d3bd786c6f npm test
+npm run sync-content -- --source /path/to/Koven --ref main
+KOVEN_SOURCE=/path/to/Koven KOVEN_REF=main npm test
 npm run build
 npm run dev -- --host 127.0.0.1
 ```
@@ -40,8 +41,8 @@ npm run dev -- --host 127.0.0.1
 - 站点 main push、手动执行或 `repository_dispatch: koven-content-updated` 构建并部署。
 - PR 只测试和上传构建产物，不部署。
 - 按 `content-source.json` 检出主仓库并生成内容，不接受 dispatch payload 提供的任意仓库/ref。nightly 固定通知 SHA，额外确认该提交在 main 且有成功的上游 push CI；手动/main-push 构建同样检查实际 checkout SHA。
-- 当前固定 v0.46 设计提交；v0.46 合入 main 后把 ref 改为 `main` 即为 nightly。
-- 稳定版将 ref 改成真实 tag；一次构建始终只使用一个 revision，不混用版本。当前没有虚构的稳定版选择器。
+- 规范和导览跟随主仓库 `main`，教程 API 使用 `api-source.json` 单独固定的版本。
+- 稳定版将 ref 改成真实 tag；同一次构建的规范与导览使用同一 revision。当前没有虚构的稳定版选择器。
 - 主仓库通知工作流使用变量 `KOVEN_SITE_REPOSITORY=owner/repo` 与 secret `KOVEN_SITE_DISPATCH_TOKEN`。
   使用只对站点仓库具有 Contents write 的细粒度 token，保存在主仓库 Actions secrets，不能放入源码。
 

@@ -7,8 +7,7 @@ import {BASE} from './site'
 import {reveal} from './directives/reveal'
 
 export {pages}
-export {SITE_URL} from './site'
-export {REPO} from './data/config'
+export {SITE_URL, pageSchema} from './site'
 
 export async function renderPage(path: string) {
     const app = createSSRApp(App)
